@@ -11,7 +11,7 @@ I design, build and operate my own systems, from firmware on a microcontroller t
 - ☕ **Java developer at heart:** a fifteen-year-old platform that grew into a plugin framework
 - 🐧 **Linux on every server:** from bare metal to containers and services
 - 🔗 **Systems thinker:** code, services, machines and the house itself form one system. Every change is planned, because it ripples through all the others
-- 📦 **Open source at the heart of my GitHub:** [Ubuntu for the ROCK 5B+](https://github.com/vant0m/ubuntu-rockchip-rock-5-b-plus) and [Shy Safari](https://github.com/vant0m/shy-safari)
+- 📦 **Open source at the heart of my GitHub:** [Ubuntu for the ROCK 5B+](https://github.com/vant0m/ubuntu-rockchip-rock-5-b-plus), [Debian for the NanoPi Zero2](https://github.com/vant0m/nanopi-zero2-debian) and [Shy Safari](https://github.com/vant0m/shy-safari)
 
 ---
 
@@ -79,9 +79,9 @@ Security isn’t a layer I add at the end. It shapes how services are built, how
 
 ---
 
-## 📦 Open source: giving projects a second life
+## 📦 Open source: second lives and fresh starts
 
-Both of my public repositories started as someone else’s work: one had been archived, the other was a hackathon prototype. Picking up code I didn’t write, understanding it and making it reliable is exactly the kind of challenge I enjoy.
+Two of my public repositories started as someone else’s work: one had been archived, the other was a hackathon prototype. Picking up code I didn’t write, understanding it and making it reliable is exactly the kind of challenge I enjoy. The third one I started from scratch: upstream support for a tiny board, turned into a complete Debian system.
 
 ### 🪨 [ubuntu-rockchip-rock-5-b-plus](https://github.com/vant0m/ubuntu-rockchip-rock-5-b-plus)
 *Forked from [Joshua-Riek/ubuntu-rockchip](https://github.com/Joshua-Riek/ubuntu-rockchip), archived in April 2026.*
@@ -90,17 +90,33 @@ Ready-to-flash Ubuntu images for the **Radxa ROCK 5B+** (Rockchip RK3588). The o
 - 🐧 Brought it to **Ubuntu 26.04 LTS and 26.10**, on Ubuntu’s own kernels (7.0, then 7.3) and **mainline U-Boot**
 - 🧹 Added a slimmed-down “server diet” image and a hardware diagnostics script
 - 💽 First-boot installer to eMMC, NVMe or another disk
+- 🔐 No public login: the default password expires at first login, and once an SSH key is provided, SSH only accepts keys from the very first boot *(new in 1.2.0, not yet tested on hardware)*
 - 🔧 CI and versioned releases, built by **GitHub Actions**
 - **Stack:** mainline U-Boot • Ubuntu archive kernels and packages • dracut • cloud-init • QEMU • GitHub Actions
+
+### 🐧 [nanopi-zero2-debian](https://github.com/vant0m/nanopi-zero2-debian)
+*Written from scratch, on top of the board support that landed upstream in Linux and U-Boot in 2025.*
+
+Debian 13 “trixie” for the **FriendlyElec NanoPi Zero2** (Rockchip RK3528A), a 45 × 45 mm headless board, on a **mainline Linux 7.3** kernel and **U-Boot v2026.10** instead of the vendor’s 6.1 kernel.
+- 📦 The kernel ships as ordinary Debian packages and Debian’s own tools write the boot menu, so the board is updated like any other Debian machine
+- 📌 Reproducible: every version pinned, every download checked (tag commits, SHA-256 of the Rockchip firmware blobs)
+- ✅ First release, **v0.1.0**: boots from microSD and from eMMC, tested on two boards; Ethernet, Wi-Fi, USB (host and USB-C device mode) and the watchdog work
+- 🔍 Brought up **without a serial console**, since my boards have no debug UART. I built a diagnostic image instead: each boot tries the next kernel variant, U-Boot records how far it got and, after a reset, recovers the stuck kernel’s log from RAM
+- 🐛 **Fixed a mainline kernel crash.** That log showed the kernel dying in the Rockchip power-domain driver, which switched off RK3528 power domains that cannot actually be switched off. I tested both fixes discussed on the linux-rockchip mailing list on the board, and added one for a clock released without ever being taken
+- 💾 **Fixed the microSD.** Some cards failed under load at full speed: the driver fell back on a sampling phase that doesn’t suit this board. After comparing four phases on the board, a one-line device tree fix lets the card read 1 GiB without a single error
+- 🩹 Five kernel patches in all, PCIe for the M.2 slot included, tested on two boards and on their way upstream
+- 🔧 CI on native arm64 runners, QEMU boot tests, ShellCheck and actionlint, GitHub Releases
+- **Stack:** mainline Linux • U-Boot • Rockchip rkbin • Debian 13 • mmdebstrap • QEMU • Docker • GitHub Actions
 
 ### 🦁 [shy-safari](https://github.com/vant0m/shy-safari)
 *Forked from [teacherdotdev/shy-safari](https://github.com/teacherdotdev/shy-safari), a 2026 EdTech-a-thon prototype by Duncan A. Johnson and Elliot Roe.*
 
 A classroom noise monitor that rewards quiet: animals come out while the room stays calm and hide when it gets loud. I maintain it so that schools can rely on it over the long term.
 - 🎄 New scenes and features, such as the Christmas village and its sleigh ride
-- ✅ Typecheck, tests, lint and build on every change, Conventional Commits and versioned releases
+- ✅ Typecheck, tests, lint and build on every change, Conventional Commits, versioned releases with a GitHub Release page for each
 - ☁️ Optional sync between computers, built on a **Cloudflare Worker** and a **D1** database, with sign-in through **Cloudflare Access**
 - 🔐 My own deployment runs on Cloudflare Workers, behind Cloudflare Access
+- 🧪 Every new release deploys itself to a public demo, [demo.shy-safari.vant0m.dev](https://demo.shy-safari.vant0m.dev): its own Worker, one shared login, kept away from search engines
 - **Stack:** Svelte 5 • SvelteKit • TypeScript • Bun • Vite • Tailwind CSS • Cloudflare Workers / D1 / Access
 
 ---
@@ -144,7 +160,7 @@ One of my favourite examples is a game-save synchronizer. If I play offline on t
 <details>
 <summary><b>🔌 Embedded systems, hybrid AI and a memory of everything</b></summary>
 
-- 📟 **Embedded and ARM Linux.** I’m building a modular ESP32 firmware that will be the base for all my connected actuators. *System* modules handle communication, storage and the web interface. *User* modules plug in the actual hardware: relays, fans, sensors. Next in line, still at the design stage: the brain and the connections for a fully interactive setup around a gaming console. I also maintain [Ubuntu images for the ROCK 5B+](https://github.com/vant0m/ubuntu-rockchip-rock-5-b-plus), an ARM single-board computer, working from the bootloader up to a running headless system.
+- 📟 **Embedded and ARM Linux.** I’m building a modular ESP32 firmware that will be the base for all my connected actuators. *System* modules handle communication, storage and the web interface. *User* modules plug in the actual hardware: relays, fans, sensors. Next in line, still at the design stage: the brain and the connections for a fully interactive setup around a gaming console. I also maintain [Ubuntu images for the ROCK 5B+](https://github.com/vant0m/ubuntu-rockchip-rock-5-b-plus) and [Debian images for the NanoPi Zero2](https://github.com/vant0m/nanopi-zero2-debian), two ARM single-board computers, working from the bootloader up to a running headless system. The NanoPi runs a mainline kernel I build and package myself, brought up without a serial console.
 - 🧠 **Hybrid AI.** Local first, frontier models when needed. I’m building a mixed inference fleet: an orchestrator node, Apple Silicon workers running MLX, NVIDIA GPUs serving models through llama.cpp, and an AMD Ryzen AI Max node. When local models hit their limits, requests fall back to frontier models. A Java gateway brings every provider (Claude, Codex, Gemini and my local models) behind a single OpenAI-compatible endpoint and tracks quotas: a lightweight harness for everything that calls a model.
 - 🗃️ **A memory of everything.** Whatever my systems create gets indexed: lasting content such as files and documents, but also requests and events, including the constant stream of home automation data. The goal is an encrypted, searchable memory of everything that happens in my infrastructure, built to handle data sets far larger than the RAM of the machine searching them. It will also feed my upcoming detection and response stack.
 
@@ -159,11 +175,11 @@ One of my favourite examples is a game-save synchronizer. If I play offline on t
 - 🧱 **Frontend:** React 19, Vite, React Router, Tailwind CSS, Express; SvelteKit (contributions)
 - 🗄️ **Data & messaging:** PostgreSQL + pgvector, MariaDB / MySQL, SQLite (FTS5), RabbitMQ (MQTT and AMQP, vhosts, ACLs), MinIO / S3, REST / OpenAPI, WebSocket, SSE
 - 🏡 **Home automation & IoT:** Home Assistant, Zigbee, Thread, Z-Wave, Shelly, ESP32, Linky TIC (French smart-meter data), NUT / UPS, wrappers for vendor cloud APIs
-- 📟 **Embedded & ARM:** ESP32 (PlatformIO / Arduino, FreeRTOS, OTA, LVGL, BLE), ARMv6 to ARMv8 / AArch64, U-Boot, Ubuntu ARM image builds, qemu-aarch64
+- 📟 **Embedded & ARM:** ESP32 (PlatformIO / Arduino, FreeRTOS, OTA, LVGL, BLE), ARMv6 to ARMv8 / AArch64, Rockchip RK3528 / RK3588, U-Boot, mainline Linux kernel builds and patches (Debian packages, device tree, drivers), Ubuntu and Debian (mmdebstrap) ARM image builds, qemu-aarch64
 - 🖥️ **Infra & virtualization:** Proxmox, Terraform (bpg/proxmox), Podman rootless + systemd Quadlet (migrating from Docker), Buildah, Compose, cloud-init, Ansible, headless macOS provisioning
 - 🌐 **Network & edge:** Traefik, Caddy, nginx, nftables, AdGuard Home, WireGuard, VLAN segmentation, Cloudflare (Workers, D1, Access), VPS
 - 💾 **Storage & backup:** ZFS, btrfs / Snapper, MinIO, Samba, NFS, rclone, encrypted backups with GFS retention
-- 🚚 **CI/CD & supply chain:** self-hosted GitLab CI (multi-project pipelines, package registry, Quadlet deploys), GitHub Actions, semantic-release, SBOM (CycloneDX), OWASP Dependency-Check, gitleaks, Trivy
+- 🚚 **CI/CD & supply chain:** self-hosted GitLab CI (multi-project pipelines, package registry, Quadlet deploys), GitHub Actions (native arm64 runners), semantic-release, SBOM (CycloneDX), OWASP Dependency-Check, gitleaks, Trivy
 - 🛡️ **Security:** HashiCorp Vault PKI, OpenBao Transit (envelope encryption), Argon2id, AES-GCM / SIV, Ed25519 signatures, HMAC-signed commands, Linux hardening (SSH, nftables, fail2ban, AppArmor), LUKS + Clevis / Tang network-bound unlock (first servers)
 - 🧪 **Testing & quality:** JUnit 5, Testcontainers, Mockito, AssertJ, Playwright, Vitest, Unity (C, embedded), JaCoCo gates, SpotBugs, Checkstyle, differential and mutation testing
 - 📊 **Observability:** Micrometer → Prometheus, Grafana, node_exporter, journald, health checks
